@@ -168,7 +168,26 @@ if (faq.length) {
       else if (h.indexOf('t.me/') > -1) window.ppGoal('click_telegram');
       else if (h.indexOf('vk.') > -1) window.ppGoal('click_vk');
       if (/max\.ru|t\.me\/|vk\./.test(h)) window.ppGoal('click_messenger');
+      // Кнопки «Записаться», «Задать вопрос», «Рассчитать», «Написать»
+      if (/#zapis|#svyaz|#calc|#srazu/.test(h)) window.ppGoal('click_cta');
     });
+    // Замена Вебвизору: как далеко читают и сколько остаются (каждая цель — один раз за визит на странице)
+    (function () {
+      var sent = {};
+      var once = function (n) { if (!sent[n]) { sent[n] = 1; window.ppGoal(n); } };
+      var onScroll = function () {
+        var d = document.documentElement, max = d.scrollHeight - window.innerHeight;
+        if (max <= 0) return;
+        var p = (window.scrollY || d.scrollTop) / max;
+        if (p >= 0.5) once('scroll_50');
+        if (p >= 0.9) once('scroll_90');
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      setTimeout(function () { once('time_30s'); }, 30000);
+      document.addEventListener('focusin', function (e) {
+        if (e.target.closest && e.target.closest('form[data-lead]')) once('form_start');
+      });
+    })();
   </script>
   {ymId && (
     <script is:inline define:vars={{ ymId }}>
