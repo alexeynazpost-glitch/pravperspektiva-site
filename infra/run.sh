@@ -197,9 +197,11 @@ JS
     # Почта Яндекс 360 для fedeta.ru: MX и SPF (DKIM — после подтверждения домена)
     yc dns zone add-records --name fedeta-ru --record "fedeta.ru. 3600 MX 10 mx.yandex.net." >/dev/null 2>&1 || true
     yc dns zone add-records --name fedeta-ru --record 'fedeta.ru. 3600 TXT "v=spf1 redirect=_spf.yandex.net"' >/dev/null 2>&1 || true
+    yc dns zone add-records --name fedeta-ru --record 'mail._domainkey.fedeta.ru. 3600 TXT "v=DKIM1; k=rsa; t=s; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCz3QAFyIqzUStPqTiFC8t1adYTGy1tVqrHRF0V/txkZS99YzYVGmaNs1fo5wcfcS4tkixOb5jWJ47GNs9WxBsEc+f2ddnXbXazUOx235s3d+hqvKOWLeXC0zNvArWOV/QEC+y5MH8BDTuxEtsL/JeG/01tupepuHNr/sg+zcrTcwIDAQAB"' >/dev/null 2>&1 || true
     sleep 15
     echo "-- MX"; dig +short MX fedeta.ru @ns1.yandexcloud.net
     echo "-- TXT"; dig +short TXT fedeta.ru @ns1.yandexcloud.net
+    echo "-- DKIM"; dig +short TXT mail._domainkey.fedeta.ru @ns1.yandexcloud.net | cut -c1-80
     ;;
   leads-ls)
     aws s3 ls --endpoint-url=https://storage.yandexcloud.net s3://yustika-leads/leads/ --recursive | tail -5 | awk '{print $1, $2, $3, "bytes"}'
