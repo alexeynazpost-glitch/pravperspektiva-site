@@ -33,7 +33,7 @@ npm run build   # собрать в папку dist/
 ## Что осталось заполнить перед запуском
 
 - [x] Ссылки на MAX, Telegram (t.me/yustika_ru), ВКонтакте (vk.ru/yustika_ru)
-- [x] Почта для обращений: info@yustika.ru (ящик в Яндекс 360)
+- [x] Почта для обращений: info@fedeta.ru (тот же ящик Яндекс 360, что info@yustika.ru)
 - [x] Фото эксперта — public/img/nazarkin-*
 - [ ] Политика: дата утверждения (номер РКН 64-25-027477, адрес и срок хранения — заполнены) → `src/pages/politika.astro`, `src/pages/soglasie.astro`
 - [ ] Адрес приёма заявок (Яндекс Облако) → переменная `PUBLIC_LEAD_ENDPOINT`

@@ -26,7 +26,7 @@ export const site = {
     { name: 'Telegram', href: 'https://t.me/yustika_ru' },
     { name: 'ВКонтакте', href: 'https://vk.ru/yustika_ru' },
   ],
-  email: 'info@yustika.ru',
+  email: 'info@fedeta.ru',
   disclaimer:
     'Банкротство влечет негативные последствия, в том числе ограничения на получение кредита и повторное банкротство в течение пяти лет. Предварительно обратитесь к своему кредитору и в МФЦ.',
 };
