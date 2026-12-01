@@ -193,6 +193,14 @@ console.log('ym:',await p.evaluate(()=>typeof window.ym+' id='+window.__ymId));a
 JS
     node t.js
     ;;
+  nd-mail)
+    # Почта Яндекс 360 для fedeta.ru: MX и SPF (DKIM — после подтверждения домена)
+    yc dns zone add-records --name fedeta-ru --record "fedeta.ru. 3600 MX 10 mx.yandex.net." >/dev/null 2>&1 || true
+    yc dns zone add-records --name fedeta-ru --record 'fedeta.ru. 3600 TXT "v=spf1 redirect=_spf.yandex.net"' >/dev/null 2>&1 || true
+    sleep 15
+    echo "-- MX"; dig +short MX fedeta.ru @ns1.yandexcloud.net
+    echo "-- TXT"; dig +short TXT fedeta.ru @ns1.yandexcloud.net
+    ;;
   leads-ls)
     aws s3 ls --endpoint-url=https://storage.yandexcloud.net s3://yustika-leads/leads/ --recursive | tail -5 | awk '{print $1, $2, $3, "bytes"}'
     ;;
