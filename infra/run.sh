@@ -178,6 +178,7 @@ case "$STEP" in
     ;;
   nd-verify)
     yc dns zone add-records --name fedeta-ru --record 'fedeta.ru. 600 TXT "yandex-verification: e49f8cdfca37aa58"' >/dev/null 2>&1 || true
+    yc dns zone add-records --name fedeta-ru --record 'fedeta.ru. 600 TXT "yandex-verification: 1d5e26b27ee997cb"' >/dev/null 2>&1 || true
     sleep 20; echo "-- TXT fedeta.ru"; dig +short TXT fedeta.ru @ns1.yandexcloud.net
     ;;
   ym-test)
