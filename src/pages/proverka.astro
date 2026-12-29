@@ -1,0 +1,229 @@
+---
+import Base from '../layouts/Base.astro';
+import Expert from '../components/Expert.astro';
+import CallbackForm from '../components/CallbackForm.astro';
+import { site, messengerHref } from '../data/site';
+// Опрос «подходит ли банкротство»: ответ показываем до запроса телефона
+const qs = [
+  { key: 'debt', short: 'Долги', legend: 'Какая у вас сумма долгов?', hint: 'Примерно, все долги вместе', opts: [['lt25', 'До 25 000 ₽'], ['mid', '25 000 – 500 000 ₽'], ['up', '500 000 – 1 млн ₽'], ['big', 'Больше 1 млн ₽']] },
+  { key: 'late', short: 'Просрочки', legend: 'Есть ли просрочки по платежам?', opts: [['no', 'Нет, пока плачу'], ['lt3', 'Да, до 3 месяцев'], ['gt3', 'Да, больше 3 месяцев']] },
+  { key: 'court', short: 'Суд и приставы', legend: 'Дошло ли дело до суда или приставов?', opts: [['no', 'Нет'], ['order', 'Есть судебный приказ или решение'], ['bail', 'Приставы уже списывают деньги'], ['closed', 'Приставы закрыли дело: взять нечего'], ['unknown', 'Не знаю']] },
+  { key: 'assets', short: 'Имущество', legend: 'Что у вас есть из имущества?', hint: 'Можно выбрать несколько', multi: true, opts: [['home', 'Единственное жильё'], ['mortgage', 'Жильё в ипотеке'], ['car', 'Машина'], ['other', 'Другая недвижимость'], ['none', 'Ничего из этого']] },
+  { key: 'income', short: 'Доход', legend: 'Есть ли у вас официальный доход?', opts: [['yes', 'Да, зарплата'], ['pension', 'Пенсия или детское пособие'], ['no', 'Нет']] },
+];
+---
+<Base
+  title="Подходит ли вам банкротство — проверка за 5 вопросов | Федета"
+  description="Пять вопросов о долгах, просрочках и имуществе — и сразу предварительный ответ: суд, МФЦ или другой путь. Без имени и телефона."
+  crumbs={[{ label: 'Проверка: подходит ли банкротство' }]}
+>
+  <section class="wrap quiz-wrap" aria-labelledby="q-h1">
+    <div class="quiz-head">
+      <h1 id="q-h1">Проверьте, подходит ли вам банкротство</h1>
+      <p class="muted">5 вопросов. Ответ сразу, без имени и телефона.</p>
+    </div>
+
+    <div class="card card--big quiz" data-quiz>
+      <div class="quiz-bar" aria-hidden="true"><i data-bar></i></div>
+      {qs.map((q, i) => (
+        <fieldset data-step={i} data-key={q.key} data-short={q.short} data-multi={q.multi ? '' : undefined} hidden={i > 0}>
+          <legend tabindex="-1"><span class="note">Вопрос {i + 1} из {qs.length}</span>{q.legend}</legend>
+          {q.hint && <p class="small quiz-hint">{q.hint}</p>}
+          <div class="quiz-opts">
+            {q.opts.map(([v, l]) => <button type="button" class="opt" aria-pressed="false" data-v={v}>{l}</button>)}
+          </div>
+          {i > 0 && (
+            <div class="row quiz-nav">
+              <button type="button" class="btn btn--outline btn--sm" data-back>Назад</button>
+              {q.multi && <button type="button" class="btn btn--accent btn--sm" data-next disabled>Дальше</button>}
+            </div>
+          )}
+        </fieldset>
+      ))}
+
+      <div data-result hidden>
+        <span class="note">Предварительный ответ</span>
+        <h2 tabindex="-1" data-title></h2>
+        <p data-text></p>
+        <h3 data-notes-h>На что обратить внимание</h3>
+        <ul class="checklist checklist--col" data-notes></ul>
+        <p class="callout">{site.disclaimer}</p>
+        <p class="small">Это ориентир по пяти ответам, а не юридическое заключение. Точно можно сказать после бесплатного разбора документов.</p>
+        <button type="button" class="quiz-again" data-again>Пройти заново</button>
+      </div>
+      <noscript><p>Для опроса нужен JavaScript. Позвоните нам: <a href={site.phoneHref}>{site.phone}</a>.</p></noscript>
+    </div>
+
+    <div class="quiz-contact" data-contact hidden>
+      <h2>Обсудить ответ — как вам удобно</h2>
+      <p class="muted">Бесплатно, можно без имени. Отвечает {site.expert}, ежедневно с 8:00 до 20:00.</p>
+      <div class="grid" style="--min:280px;--gap:16px">
+        <div class="card">
+          <h3>Написать</h3>
+          <p class="small">Скопируйте ответы и вставьте в сообщение, чтобы не рассказывать всё заново.</p>
+          <button type="button" class="btn btn--outline btn--sm" data-copy>Скопировать мои ответы</button>
+          <div class="row" style="--gap:8px;margin-top:auto">
+            {site.messengers.map((m) => <a href={messengerHref(m)} target="_blank" rel="noopener" class={'btn btn--sm ' + (m.primary ? 'btn--petrol' : 'btn--outline')}>{m.name}</a>)}
+          </div>
+          <h3 style="margin-top:12px">Позвонить самому</h3>
+          <a href={site.phoneHref} class="quiz-phone">{site.phone}</a>
+        </div>
+        <div class="quiz-cb">
+          <CallbackForm idp="cb-quiz" title="Попросить перезвонить" />
+          <p class="note">Вместе с номером мы получим ваши ответы на вопросы.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap quiz-who" aria-label="О специалисте">
+    <Expert />
+    <div class="stack" style="--gap:14px">
+      <h2>Кто вам ответит</h2>
+      <p class="muted">Ваши ответы прочитает не колл-центр, а {site.expert}: {site.expertRole.split(', ')[1]}. Если банкротство не подходит, так и скажем.</p>
+      <ul class="checklist checklist--col">
+        <li>Звоним, только если вы сами попросили.</li>
+        <li>Не звоним родственникам и на работу.</li>
+        <li>Офис: {site.address}.</li>
+      </ul>
+      <p><a href="/kejsy/">Посмотреть наши дела</a> · <a href="/ceny/">Цены</a></p>
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .quiz-wrap{max-width:860px;padding-top:12px;padding-bottom:48px;display:flex;flex-direction:column;gap:20px}
+  .quiz-head{display:flex;flex-direction:column;gap:10px}
+  .quiz-head h1{font-size:clamp(26px,3.6vw,42px)}
+  .quiz{gap:22px}
+  .quiz-bar{height:6px;border-radius:3px;background:var(--tint);overflow:hidden}
+  .quiz-bar i{display:block;height:100%;width:0;background:var(--petrol);transition:width .25s}
+  .quiz legend{font-size:23px;line-height:1.3;color:var(--petrol-dark);outline:none;width:100%}
+  .quiz legend .note{display:block;font-weight:400;margin-bottom:4px}
+  .quiz-hint{margin:-4px 0 12px}
+  .quiz-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}
+  .quiz-opts .opt{text-align:left;min-height:52px;font-size:17px}
+  .quiz-opts .opt:hover{border-color:var(--petrol)}
+  .quiz-nav{margin-top:18px}
+  .quiz .btn[disabled]{opacity:.45;cursor:default}
+  .quiz [data-result]:not([hidden]){display:flex;flex-direction:column;gap:14px}
+  .quiz [data-result] h2{outline:none}
+  .quiz [data-result] h3{margin-top:6px}
+  .quiz-again{align-self:flex-start;background:none;border:0;padding:10px 0;font:inherit;font-size:16px;font-weight:600;color:var(--petrol);text-decoration:underline;cursor:pointer}
+  .quiz-contact:not([hidden]){display:flex;flex-direction:column;gap:14px}
+  .quiz-cb{display:flex;flex-direction:column;gap:8px}
+  .quiz-phone{font-size:23px;font-weight:700;text-decoration:none;color:var(--petrol-dark);padding:6px 0;white-space:nowrap}
+  .quiz-who{max-width:860px;padding-bottom:56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px;align-items:center}
+  @media (max-width:640px){.quiz-wrap{padding-top:0;gap:14px}.quiz.card--big{padding:18px;gap:16px}.quiz legend{font-size:20px}.quiz-opts{gap:8px}.quiz-opts .opt{min-height:48px;padding:8px 16px}.quiz-hint{margin-bottom:8px}.quiz-head p{font-size:16px}}
+</style>
+
+<script is:inline>
+  (function () {
+    var root = document.querySelector('[data-quiz]');
+    if (!root) return;
+    var steps = [].slice.call(root.querySelectorAll('fieldset[data-step]'));
+    var result = root.querySelector('[data-result]');
+    var contact = document.querySelector('[data-contact]');
+    var form = contact.querySelector('form[data-lead]');
+    var a = {}, started = false;
+    var goal = function (n) { if (window.ppGoal) window.ppGoal(n); };
+    var L = function (h, t) { return '<a href="' + h + '" target="_blank" rel="noopener">' + t + '</a>'; };
+
+    function go(n) {
+      steps.forEach(function (s, i) { s.hidden = i !== n; });
+      var done = n >= steps.length;
+      result.hidden = !done; contact.hidden = !done;
+      root.querySelector('[data-bar]').style.width = (n / steps.length * 100) + '%';
+      var f = done ? result.querySelector('h2') : steps[n].querySelector('legend');
+      f.focus({ preventScroll: true });
+      var top = root.getBoundingClientRect().top;
+      if (top < 0) window.scrollTo({ top: window.scrollY + top - 12, behavior: 'instant' });
+    }
+
+    function summary() {
+      return steps.map(function (s) {
+        var t = [].map.call(s.querySelectorAll('.opt[aria-pressed=true]'), function (b) { return b.textContent.trim(); }).join(', ');
+        return s.dataset.short + ': ' + t;
+      }).join('; ');
+    }
+
+    function answer() {
+      var has = function (k) { return a.assets.indexOf(k) > -1; };
+      var free = !has('mortgage') && !has('car') && !has('other');
+      var inRange = a.debt === 'mid' || a.debt === 'up';
+      var writ = a.court === 'order' || a.court === 'bail' || a.court === 'closed';
+      var t, p, n = [];
+      if (a.debt === 'lt25') {
+        t = 'Скорее всего, банкротство вам не нужно';
+        p = 'Через МФЦ можно идти при долге от 25 000 ₽, а судебная процедура обойдётся дороже самого долга. Обычно выгоднее договориться с кредитором об отсрочке или рассрочке.';
+      } else if (inRange && free && (a.court === 'closed' || (a.income === 'pension' && writ))) {
+        t = 'Возможно, вам подойдёт бесплатная процедура через МФЦ';
+        p = a.court === 'closed'
+          ? 'Сумма долга в пределах от 25 000 до 1 млн ₽, и приставы закрыли дело, потому что взыскать нечего. Нужно проверить, по какому основанию его закрыли и нет ли новых дел. ' + L('/bankrotstvo-cherez-mfc/', 'Условия МФЦ')
+          : 'Для получателей пенсии или ежемесячного детского пособия закон предусматривает отдельное основание. Главное условие: исполнительный документ выдан не меньше года назад и долг по нему до сих пор не погашен. ' + L('/bankrotstvo-cherez-mfc/', 'Условия МФЦ');
+      } else if (a.debt === 'mid') {
+        t = 'Нужен разбор: при таком долге суд оправдан не всегда';
+        p = 'Через суд обычно идут при долге от 500 000 ₽, в отдельных случаях — от 300 000 ₽. Иногда разумнее договориться с кредитором, отменить судебный приказ или дождаться условий для МФЦ.';
+      } else if (a.late === 'no' && !writ && a.income === 'yes') {
+        t = 'Сначала сравните варианты: банкротство может и не понадобиться';
+        p = 'Пока вы платите без просрочек, стоит проверить реструктуризацию или кредитные каникулы. Если видно, что платить дальше не получится, можно готовиться к процедуре через суд. ' + L('/restrukturizaciya-dolgov/', 'О реструктуризации');
+      } else {
+        t = 'Стоит рассмотреть банкротство через суд';
+        p = (a.debt === 'big' ? 'При долге больше 1 млн ₽ МФЦ не подходит, остаётся арбитражный суд. ' : 'По сумме долга процедура через суд обычно оправдана. ') + 'Подойдёт ли она вам, зависит от документов, сделок за последние 3 года и имущества. ' + L('/bankrotstvo-fizlic/', 'Как проходит процедура');
+      }
+      if (a.debt !== 'lt25') {
+        if (has('mortgage')) n.push('<b>Ипотека.</b> Жильё в залоге у банка, но в ряде случаев его можно сохранить. ' + L('/bankrotstvo-s-ipotekoj/', 'Подробнее'));
+        if (has('car')) n.push('<b>Машина.</b> По общему правилу её продают в процедуре. Есть исключения, например если она — единственный источник дохода.');
+        if (has('other')) n.push('<b>Другая недвижимость.</b> Второе жильё, дачу или долю могут продать, чтобы рассчитаться с кредиторами.');
+        if (has('home')) n.push('<b>Единственное жильё.</b> Если оно не в залоге, его по общему правилу не продают (ст. 446 ГПК РФ).');
+        if (a.income === 'yes') n.push('<b>Зарплата.</b> При стабильном доходе суд может утвердить план выплат. Если вводится реализация имущества, вам оставляют прожиточный минимум на себя и детей.');
+      }
+      if (a.court === 'order') n.push('<b>Судебный приказ.</b> Его можно отменить: на возражения даётся 10 дней со дня получения. ' + L('/osparivanie-dolgov/', 'Как отменить'));
+      if (a.court === 'bail') n.push('<b>Списания приставов.</b> Можно подать заявление, чтобы вам оставляли прожиточный минимум. ' + L('/snyatie-aresta-so-schetov/', 'Как это сделать'));
+      if (a.court === 'unknown') n.push('<b>Приставы.</b> Проверьте себя в банке исполнительных производств на сайте ФССП: от этого зависит, подойдёт ли МФЦ.');
+      if (a.late === 'gt3' && !writ) n.push('<b>Долгая просрочка.</b> Кредитор может обратиться в суд. Проверяйте почту и Госуслуги, чтобы не пропустить судебный приказ.');
+      result.querySelector('[data-title]').textContent = t;
+      result.querySelector('[data-text]').innerHTML = p;
+      result.querySelector('[data-notes]').innerHTML = n.map(function (x) { return '<li><span>' + x + '</span></li>'; }).join('');
+      result.querySelector('[data-notes-h]').hidden = !n.length;
+      form.dataset.extra = JSON.stringify({ about: 'Опрос. ' + summary() + '. Ответ сайта: ' + t });
+      goal('quiz_done');
+    }
+
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      var fs = b.closest('fieldset'), i = fs ? steps.indexOf(fs) : -1;
+      if (b.hasAttribute('data-again')) {
+        a = {};
+        root.querySelectorAll('.opt').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+        root.querySelector('[data-next]').disabled = true;
+        go(0); return;
+      }
+      if (b.hasAttribute('data-back')) { go(i - 1); return; }
+      if (b.classList.contains('opt')) {
+        if (!started) { started = true; goal('quiz_start'); }
+        var all = [].slice.call(fs.querySelectorAll('.opt'));
+        if (fs.hasAttribute('data-multi')) {
+          var on = b.getAttribute('aria-pressed') !== 'true';
+          b.setAttribute('aria-pressed', String(on));
+          if (on) all.forEach(function (o) { if (o !== b && (b.dataset.v === 'none' || o.dataset.v === 'none')) o.setAttribute('aria-pressed', 'false'); });
+          a[fs.dataset.key] = all.filter(function (o) { return o.getAttribute('aria-pressed') === 'true'; }).map(function (o) { return o.dataset.v; });
+          fs.querySelector('[data-next]').disabled = !a[fs.dataset.key].length;
+          return;
+        }
+        all.forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+        a[fs.dataset.key] = b.dataset.v;
+      } else if (!b.hasAttribute('data-next')) return;
+      if (i === steps.length - 1) answer();
+      go(i + 1);
+    });
+
+    contact.querySelector('[data-copy]').addEventListener('click', function (e) {
+      var b = e.currentTarget, text = 'Здравствуйте! Прошёл проверку на сайте. ' + summary();
+      var ok = function () { b.textContent = 'Скопировано, вставьте в сообщение'; goal('quiz_copy'); };
+      var no = function () { window.prompt('Скопируйте текст:', text); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, no); else no();
+    });
+  })();
+</script>

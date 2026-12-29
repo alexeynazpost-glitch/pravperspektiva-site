@@ -152,6 +152,11 @@ if (faq.length) {
   </script>
   <script is:inline define:vars={{ endpoint: import.meta.env.PUBLIC_LEAD_ENDPOINT || '', phone: site.phone }}>
     // Отправка заявок. Адрес приёма заявок (Яндекс Облако) подключим на следующем шаге.
+    // Защита от пустых заявок: проверяем номер и помечаем отправку без живых действий на странице (не удаляем, чтобы не потерять человека)
+    var t0 = Date.now(), human = false;
+    ['pointerdown', 'keydown', 'touchstart'].forEach(function (n) {
+      document.addEventListener(n, function (e) { if (e.isTrusted) human = true; }, { passive: true, capture: true });
+    });
     document.querySelectorAll('form[data-lead]').forEach(function (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -160,10 +165,15 @@ if (faq.length) {
         var consent = form.querySelector('input[name=consent]');
         var contact = form.querySelector('[name=contact]');
         if (contact && !contact.value.trim()) { show('err', 'Укажите телефон или ник, чтобы мы могли связаться.'); contact.focus(); return; }
+        if (form.dataset.lead === 'callback') {
+          var digits = contact.value.replace(/\D/g, '');
+          if (digits.length < 10 || digits.length > 15 || /^(\d)\1+$/.test(digits.slice(-10))) { show('err', 'Проверьте номер: кажется, в нём не хватает цифр.'); contact.focus(); return; }
+        }
         if (consent && !consent.checked) { show('err', 'Чтобы отправить заявку, отметьте согласие на обработку персональных данных.'); return; }
         var extra = form.dataset.extra ? JSON.parse(form.dataset.extra) : {};
         var data = Object.assign({ form: form.dataset.lead, page: location.pathname }, extra);
         new FormData(form).forEach(function (v, k) { if (k !== 'consent') data[k] = v; });
+        if (!human || Date.now() - t0 < 5000) data.about = '[Похоже на бота] ' + (data.about || '');
         if (!endpoint) {
           show('err', 'Сайт работает в тестовом режиме — заявка пока не отправляется. Позвоните или напишите нам: ' + phone + '.');
           return;
