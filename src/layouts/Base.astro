@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { site } from '../data/site';
+import { site, messengerHref } from '../data/site';
 
 interface Crumb { href?: string; label: string }
 interface FaqItem { q: string; a: string }
@@ -111,10 +111,31 @@ if (faq.length) {
   <Footer />
   <div class="mobile-bar" aria-label="Быстрая связь">
     <a href={site.phoneHref} class="btn btn--petrol">Позвонить</a>
-    <a href="/kontakty/#srazu" class="btn btn--accent">Написать</a>
+    <a href="/kontakty/#srazu" class="btn btn--accent" data-write>Написать</a>
   </div>
+  <dialog class="write" id="write" aria-labelledby="write-h">
+    <form method="dialog"><button class="write-x" aria-label="Закрыть">×</button></form>
+    <h2 id="write-h">Напишите, как вам удобно</h2>
+    <p>Бесплатно, можно без имени. Отвечает {site.expert}, ежедневно с 8:00 до 20:00.</p>
+    {site.messengers.map((m) => (
+      <a href={messengerHref(m)} target="_blank" rel="noopener" class={'btn ' + (m.primary ? 'btn--petrol' : 'btn--outline')}>{m.name}</a>
+    ))}
+    <a href="/kontakty/#zapis" class="write-alt">Нет мессенджера? Выберите время для звонка</a>
+  </dialog>
+  <script is:inline>
+    // «Написать» открывает выбор мессенджера на той же странице; без поддержки dialog сработает обычная ссылка
+    (function () {
+      var d = document.getElementById('write');
+      if (!d || !d.showModal) return;
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[data-write]');
+        if (a) { e.preventDefault(); d.showModal(); }
+        else if (e.target === d || (e.target.closest && e.target.closest('.write-alt'))) d.close();
+      });
+    })();
+  </script>
   <div class="cookie" id="cookie" hidden role="region" aria-label="Уведомление о cookie">
-    <p>Сайт использует cookie и Яндекс Метрику, в том числе Вебвизор — запись действий на сайте без содержимого форм, чтобы понимать, какие страницы полезны. Данные хранятся в России. Подробнее — в <a href="/politika/">политике конфиденциальности</a>.</p>
+    <p>Сайт использует cookie и Яндекс Метрику с записью действий, но без содержимого форм. <a href="/politika/">Подробнее</a></p>
     <button type="button" class="btn btn--petrol btn--sm" id="cookie-ok">Понятно</button>
   </div>
   <script is:inline>

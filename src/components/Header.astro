@@ -9,7 +9,8 @@ const path = Astro.url.pathname;
       <Logo />
       <span class="t"><span class="n">{site.name}</span><span class="s">{site.tagline}</span></span>
     </a>
-    <nav class="pp-nav" aria-label="Основное меню">
+    <button type="button" class="menu-btn" aria-expanded="false" aria-controls="pp-nav">Меню</button>
+    <nav class="pp-nav" id="pp-nav" aria-label="Основное меню">
       {nav.map((n) => (
         <a href={n.href} aria-current={path === n.href || (n.href !== '/' && !n.href.includes('#') && path.startsWith(n.href)) ? 'page' : undefined}>{n.label}</a>
       ))}
@@ -20,3 +21,11 @@ const path = Astro.url.pathname;
     </div>
   </div>
 </header>
+<script is:inline>
+  (function () {
+    var b = document.querySelector('.menu-btn'), h = document.querySelector('.site-header');
+    var set = function (on) { h.classList.toggle('open', on); b.setAttribute('aria-expanded', on ? 'true' : 'false'); b.textContent = on ? 'Закрыть' : 'Меню'; };
+    b.addEventListener('click', function () { set(!h.classList.contains('open')); });
+    document.getElementById('pp-nav').addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+  })();
+</script>

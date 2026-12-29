@@ -182,6 +182,29 @@ legend{font-weight:600;padding:0;margin-bottom:10px}
   .head-cta .btn{flex:0 1 auto;font-size:15px;padding:8px 12px}
 }
 
+.menu-btn{display:none}
+@media (max-width:640px){
+  .site-header .in{padding:10px 16px;flex-wrap:wrap;gap:8px}
+  .site-header .logo svg{width:38px;height:38px}
+  .menu-btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:2px solid var(--petrol);border-radius:10px;background:transparent;color:var(--petrol);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+  .site-header:not(.open) .pp-nav,.site-header:not(.open) .head-cta{display:none}
+  .crumbs{display:none}
+  .page-top{padding:14px 0 0}
+  h1{font-size:29px}
+  .wrap{padding-left:16px;padding-right:16px}
+}
+
+/* Окно «Написать» */
+.write{border:0;border-radius:20px;padding:24px;width:min(420px,calc(100vw - 24px));background:var(--cream);color:var(--text);box-shadow:0 20px 60px rgba(11,53,64,.35)}
+.write[open]{display:flex;flex-direction:column;gap:12px}
+.write::backdrop{background:rgba(11,53,64,.55)}
+.write h2{font-size:24px;padding-right:44px}
+.write p{color:var(--muted);font-size:16px}
+.write form{position:absolute;right:10px;top:10px}
+.write-x{width:44px;height:44px;border:0;background:transparent;font-size:30px;line-height:1;color:var(--petrol);cursor:pointer}
+.write-alt{text-align:center;padding:10px 0;font-size:16px;font-weight:600}
+@media (max-width:640px){.write{margin:auto auto 12px}}
+
 /* Подвал */
 .site-footer{background:var(--petrol-dark);color:var(--on-petrol);font-size:15px;line-height:1.55}
 .site-footer .in{max-width:1200px;margin:0 auto;padding:56px 24px 32px;display:flex;flex-direction:column;gap:40px}
@@ -216,4 +239,13 @@ legend{font-weight:600;padding:0;margin-bottom:10px}
   .lead{font-size:18px}
   .mobile-bar{display:flex;position:sticky;bottom:0;z-index:40;gap:8px;padding:10px 12px;background:rgba(250,247,242,.97);border-top:1px solid var(--line)}
   .mobile-bar .btn{flex:1;min-height:46px;padding:8px 10px;font-size:16px}
+}
+@media (max-width:640px){
+  .cookie{left:8px;right:8px;bottom:76px;padding:8px 8px 8px 14px;border-radius:12px;flex-wrap:nowrap;gap:10px;font-size:13px;line-height:1.35}
+  .cookie p{flex:1 1 auto}
+}
+.home-hero{padding-top:56px;padding-bottom:56px}
+@media (max-width:640px){
+  .home-hero{padding-top:18px;padding-bottom:36px}
+  .home-hero .home-list{order:2}
 }

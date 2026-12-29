@@ -4,7 +4,7 @@ import Hero from '../components/Hero.astro';
 import Faq from '../components/Faq.astro';
 import ContactOptions from '../components/ContactOptions.astro';
 import { faqConsult } from '../data/faq';
-import { site, messengerHref } from '../data/site';
+import { site } from '../data/site';
 ---
 <Base
   title="Бесплатная консультация по банкротству — можно анонимно | Федета"
@@ -13,9 +13,10 @@ import { site, messengerHref } from '../data/site';
   faq={faqConsult}
 >
   <Hero
+    kicker="Можно анонимно, без имени"
     h1="Бесплатный разбор вашей ситуации с долгами"
     lead="Расскажите, какие у вас долги и что есть из имущества. Мы честно скажем, нужно ли вам банкротство, какое и что вы рискуете. Ни к чему не обязывает: решение принимаете вы."
-    buttons={[{ href: '/kontakty/#zapis', label: 'Выбрать время', kind: 'accent' }, { href: messengerHref(site.messengers[0]), label: 'Написать в MAX', kind: 'outline' }]}
+    buttons={[{ href: '/kontakty/#srazu', label: 'Задать вопрос бесплатно', kind: 'accent', write: true }, { href: '/kontakty/#zapis', label: 'Выбрать время для разбора', kind: 'outline' }]}
   />
 
   <section class="section" style="padding-top:16px" aria-labelledby="uznaete">

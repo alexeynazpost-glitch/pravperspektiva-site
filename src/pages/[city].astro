@@ -18,7 +18,7 @@ const { c } = Astro.props as { c: City };
   crumbs={[{ label: `Банкротство ${c.dat}` }]}
   faq={c.faq}
 >
-  <Hero h1={c.h1} lead={c.lead} buttons={[{ href: '/#calc', label: 'Рассчитать стоимость', kind: 'accent' }, { href: '/kontakty/#zapis', label: 'Записаться на разбор', kind: 'outline' }]} />
+  <Hero h1={c.h1} lead={c.lead} buttons={[{ href: '/kontakty/#srazu', label: 'Задать вопрос бесплатно', kind: 'accent', write: true }, { href: '/#calc', label: 'Рассчитать стоимость', kind: 'outline' }]} />
 
   <section class="section" style="padding-top:16px" aria-labelledby="kak">
     <div class="wrap stack" style="--gap:20px">
